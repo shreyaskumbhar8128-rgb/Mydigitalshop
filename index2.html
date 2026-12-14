@@ -1,0 +1,567 @@
+
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyDigitalShop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171513;color:white;font-family:Arial,sans-serif}
+header{background:#211d18;padding:16px;text-align:center;border-bottom:2px solid #d9b65c}
+header h1{color:#e8c66d;margin:5px}
+button{background:#dfbd65;color:#171513;border:0;padding:10px 14px;border-radius:7px;font-weight:bold;cursor:pointer;margin:3px}
+input,select{width:100%;padding:11px;margin:6px 0 13px;border-radius:6px;border:1px solid #aa9255}
+label{color:#f0d88e;font-size:14px}
+.container{max-width:950px;margin:auto;padding:15px}
+.box{background:#28231e;padding:15px;margin:14px 0;border:1px solid #725c32;border-radius:12px}
+h2{color:#e8c66d;border-bottom:1px solid #8c713d;padding-bottom:8px}
+h3{color:#e8c66d}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid #514431}
+.price{color:#e8c66d;font-weight:bold;white-space:nowrap}
+.hidden{display:none}
+.tabs{display:flex;overflow:auto;gap:5px;padding:10px 0}
+.tabs button{white-space:nowrap;background:#403628;color:white}
+.tabs button.active{background:#dfbd65;color:#171513}
+#cart{background:#30291f;padding:14px;border-radius:10px}
+#qrDisplay{text-align:center;margin:20px auto}
+#qrDisplay img{max-width:230px;width:100%;border-radius:8px}
+#qrDisplay a{color:#e8c66d}
+footer{text-align:center;padding:25px;color:#c9b991}
+.small{font-size:12px;color:#c7bda9}
+</style>
+</head>
+<body>
+
+<header>
+<h1 id="brand">MyDigitalShop</h1>
+<p>स्वादिष्ट जेवण • Best Quality Food</p>
+<button onclick="adminOpen()">Admin Login</button>
+</header>
+
+<div class="container">
+
+<!-- CUSTOMER MENU -->
+<div id="customer">
+
+<h2>Our Menu / आमचा मेन्यू</h2>
+<div class="tabs" id="tabs"></div>
+<div id="menu"></div>
+
+<div class="box">
+<h2>Your Order / तुमची ऑर्डर</h2>
+<div id="cart">Cart रिकामी आहे.</div>
+<p id="total">एकूण: ₹0</p>
+
+<h3>Customer Details / ग्राहक माहिती</h3>
+
+<label>ग्राहकाचे नाव / Customer Name *</label>
+<input id="customerName" placeholder="तुमचे नाव">
+
+<label>टेबल नंबर / Table Number *</label>
+<input id="tableNumber" placeholder="उदा. 01">
+
+<label>मोबाईल नंबर / Mobile Number *</label>
+<input id="mobileNumber" type="tel" maxlength="10" placeholder="10 अंकी मोबाइल नंबर">
+
+<button onclick="sendOrder()" style="width:100%;padding:14px">
+WhatsApp वर ऑर्डर पाठवा
+</button>
+<p class="small">ऑर्डर पाठवल्यानंतर WhatsApp मध्ये Message उघडेल. तिथे Send करणे आवश्यक आहे.</p>
+</div>
+
+<!-- QR AT BOTTOM -->
+<div class="box" id="qrDisplay">
+<h2>Scan & Pay / QR Payment</h2>
+<p>QR Code Scan करून Payment करा.</p>
+<div id="qrImage"></div>
+<p id="qrCaption"></p>
+</div>
+
+</div>
+
+<!-- ADMIN LOGIN -->
+<div id="login" class="box hidden">
+<h2>Admin Login</h2>
+<label>Admin PIN</label>
+<input id="pin" type="password" placeholder="PIN टाका">
+<button onclick="login()">Login</button>
+<button onclick="customerOpen()">Back to Menu</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="admin" class="hidden">
+
+<div class="box">
+<h2>Admin Dashboard</h2>
+<p>Welcome to MyDigitalShop Admin Panel</p>
+<button onclick="customerOpen()">Customer Menu</button>
+<button onclick="logout()">Logout</button>
+</div>
+
+<div class="box">
+<h2>Restaurant Settings</h2>
+
+<label>Restaurant Name</label>
+<input id="restaurantEdit">
+
+<label>WhatsApp Number (Country code सहित)</label>
+<input id="whatsappEdit" placeholder="917350745426">
+
+<label>Admin PIN बदलण्यासाठी</label>
+<input id="pinEdit" type="password" placeholder="नवीन PIN">
+
+<button onclick="saveSettings()">Save Settings</button>
+</div>
+
+<div class="box">
+<h2>QR Code Settings</h2>
+
+<label>QR Code Image Upload</label>
+<input type="file" id="qrUpload" accept="image/*">
+
+<label>किंवा QR Image Link</label>
+<input id="qrLink" placeholder="QR Image URL">
+
+<label>QR खाली Message</label>
+<input id="qrText" placeholder="Scan करून Payment करा">
+
+<button onclick="saveQR()">Save QR Code</button>
+<button onclick="removeQR()">Remove QR</button>
+</div>
+
+<div class="box">
+<h2>Category Management</h2>
+
+<label>नवीन Category नाव</label>
+<input id="categoryName" placeholder="Category Name">
+
+<button onclick="addCategory()">Add Category</button>
+
+<div id="categoryAdmin"></div>
+</div>
+
+<div class="box">
+<h2>Menu Item Management</h2>
+
+<label>Category निवडा</label>
+<select id="itemCategory"></select>
+
+<label>पदार्थाचे नाव</label>
+<input id="itemName" placeholder="Item Name">
+
+<label>किंमत</label>
+<input id="itemPrice" type="number" min="0" placeholder="Price">
+
+<button onclick="addItem()">Add Item</button>
+
+<h3>सर्व पदार्थ Edit / Delete</h3>
+<div id="itemAdmin"></div>
+</div>
+
+<div class="box">
+<h2>Information</h2>
+<p class="small">या Offline आवृत्तीमध्ये बदल तुमच्या Browser मध्ये Save होतील. दुसऱ्या Laptop किंवा ग्राहकाच्या मोबाईलवर ते आपोआप दिसणार नाहीत. त्यासाठी Online Database आणि Hosting आवश्यक आहे.</p>
+</div>
+
+</div>
+</div>
+
+<footer>
+<p id="footerName">MyDigitalShop</p>
+<p>Thank You! Visit Again.</p>
+</footer>
+
+<script>
+
+// INITIAL MENU
+const initialMenu = [
+{category:"विशेष",items:[
+["वेज मंचुरियन",240],["वेज मसाला",200],
+["वेज कोल्हापुरी",180],["वेज चना",200],
+["वेज कोफ्ता",200],["मिश्र भाजी",180],
+["ग्रीन पीस मसाला",200],["दम मसाला",180],
+["बैंगन मसाला",180],["शेव भाजी",160],
+["आलू मटर",140],["डाळ फ्राय",130],
+["डाळ तडका",160],["मेथी मटर",200],
+["मेथी मिक्स",160],["पिठलं",120],
+["पालक पनीर",200],["पनीर पालक",180]
+]},
+{category:"पनीर",items:[
+["पनीर मसाला",200],["पनीर बटर मसाला",220],
+["पनीर टिक्का मसाला",250],["पनीर भुर्जी",200],
+["पनीर भुर्जी करी",240],["पनीर मटर",220]
+]},
+{category:"अंडा",items:[
+["अंडा बॉईल",40],["अंडा आमलेट",80],
+["अंडा भुर्जी",100],["अंडा करी",120],
+["अंडा मसाला",140]
+]},
+{category:"प्राय पापड",items:[
+["प्राय पापड",25],["रोस्ट पापड",20],
+["मसाला पापड",40],["कांदा पापड",40],
+["अग्निपथ पकोडा",80],["पनीर पकोडा",150],
+["वेज हराभरा कबाब",150]
+]},
+{category:"राईस",items:[
+["प्लेन राईस",110],["इंद्रायणी राईस",100],
+["जिरा राईस",120],["वेज पुलाव",160],
+["वेज बिर्याणी",180],["मसाला राईस",130]
+]},
+{category:"रोटी",items:[
+["रोटी",20],["बटर रोटी",30],
+["पराठा",30],["बटर पराठा",45],
+["नान",55],["बटर नान",70],
+["गार्लिक नान",80]
+]},
+{category:"बिर्याणी",items:[
+["अंडा बिर्याणी",130],["चिकन बिर्याणी",170],
+["क्रिस्प बिर्याणी",220],["मटन बिर्याणी",320],
+["चिकन तंदुरी बिर्याणी",470],
+["चिकन तंदुरी लॉलिपॉप",220],
+["चिकन टिक्का",290]
+]},
+{category:"मटण",items:[
+["गावरान फ्राय",180],["मटण फ्राय",270],
+["काळजी फ्राय",270],["मटण हिमा",280],
+["मटण मसाला",280],["मटण कोल्हापुरी",280],
+["मटण मोगलाई",300],["मटण खर्डा",280],
+["मटण खिमा",270],["मटण मेथी मसाला",290],
+["मटण सामवाला",290],["मटण हंडी फुल",900],
+["मटण हंडी हाफ",470]
+]},
+{category:"चिकन",items:[
+["चिकन फ्राय",180],["चिकन मसाला",220],
+["चिकन करी",200],["चिकन कोल्हापुरी",220],
+["चिकन मोगलाई",220],["चिकन सामवाला",250],
+["चिकन खर्डा",200],["बटर चिकन हंडी फुल",750],
+["बटर चिकन हंडी हाफ",380],
+["चिकन टिक्का मसाला",280],
+["चिकन मुर्गमुसल्लम फुल",800],
+["चिकन मुर्गमुसल्लम हाफ",400],
+["चिकन मालवणी फुल",800],
+["चिकन मालवणी हाफ",400],
+["चिकन दो प्याजा",240],
+["तंदुरी चिकन हंडी फुल",750],
+["तंदुरी चिकन हंडी हाफ",380]
+]},
+{category:"थाळी",items:[
+["चिकन फ्राय थाळी",140],["चिकन थाळी",210],
+["चिकन स्पेशल थाळी",290],["मटण थाळी",370],
+["मटण स्पेशल थाळी",410],
+["अंडा थाळी स्पेशल",220],["अंडा थाळी",120],
+["व्हेज थाळी",90],["शिल्पाली थाळी स्पेशल",250],
+["शिल्पाली थाळी साधी",180],
+["सुरमई थाळी",399],["पापलेट थाळी",400],
+["कोळंबी थाळी",380],["रवा थाळी",280],
+["बांगडा थाळी",280],["बेकडा थाळी",399],
+["बोंबील थाळी",280]
+]},
+{category:"फिश फ्राय",items:[
+["शिल्पाली फ्राय",170],["सुरमई फ्राय",280],
+["कोळंबी फ्राय",280],["बेकडा फ्राय",280],
+["बोंबील फ्राय",200],["पापलेट फ्राय",280]
+]}
+];
+
+// DATA
+let data;
+try {
+ data=JSON.parse(localStorage.getItem("MDS_DATA")) || null;
+} catch(e){data=null;}
+
+if(!data){
+ data={
+ menu:initialMenu,
+ restaurant:"MyDigitalShop",
+ whatsapp:"917350745426",
+ pin:"1234",
+ qr:"",
+ qrText:"Scan करून Payment करा"
+ };
+}
+
+let cart={};
+
+function save(){
+ localStorage.setItem("MDS_DATA",JSON.stringify(data));
+}
+
+function safe(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function render(){
+ document.getElementById("brand").textContent=data.restaurant;
+ document.getElementById("footerName").textContent=data.restaurant;
+
+ let tabs=document.getElementById("tabs");
+ let menu=document.getElementById("menu");
+ tabs.innerHTML="";
+ menu.innerHTML="";
+
+ data.menu.forEach((cat,i)=>{
+  let b=document.createElement("button");
+  b.textContent=cat.category;
+  b.onclick=()=>document.getElementById("cat"+i).scrollIntoView({behavior:"smooth"});
+  tabs.appendChild(b);
+
+  let section=document.createElement("div");
+  section.className="box";
+  section.id="cat"+i;
+  let h=document.createElement("h2");
+  h.textContent=cat.category;
+  section.appendChild(h);
+
+  cat.items.forEach((it,j)=>{
+   let row=document.createElement("div");
+   row.className="item";
+
+   let name=document.createElement("span");
+   name.textContent=it[0];
+
+   let right=document.createElement("span");
+   right.className="price";
+   right.textContent="₹"+it[1];
+
+   let add=document.createElement("button");
+   add.textContent="+";
+   add.onclick=()=>{
+    let key=i+"_"+j;
+    if(!cart[key])cart[key]={name:it[0],price:Number(it[1]),qty:0};
+    cart[key].qty++;
+    updateCart();
+   };
+
+   right.appendChild(add);
+   row.append(name,right);
+   section.appendChild(row);
+  });
+
+  menu.appendChild(section);
+ });
+
+ renderAdmin();
+ renderQR();
+ updateCart();
+}
+
+function updateCart(){
+ let list=Object.values(cart);
+ let total=list.reduce((s,x)=>s+x.price*x.qty,0);
+ let root=document.getElementById("cart");
+
+ if(!list.length){
+  root.textContent="Cart रिकामी आहे.";
+ }else{
+  root.innerHTML=list.map(x=>
+   `<div class="item">${safe(x.name)} × ${x.qty}
+   <b>₹${x.price*x.qty}</b></div>`
+  ).join("");
+ }
+
+ document.getElementById("total").textContent="एकूण: ₹"+total;
+}
+
+function sendOrder(){
+ let name=document.getElementById("customerName").value.trim();
+ let table=document.getElementById("tableNumber").value.trim();
+ let mobile=document.getElementById("mobileNumber").value.trim();
+ let list=Object.values(cart).filter(x=>x.qty>0);
+
+ if(!list.length)return alert("आधी पदार्थ निवडा.");
+ if(!name||!table||!mobile)return alert("नाव, टेबल नंबर आणि मोबाइल नंबर भरा.");
+ if(!/^[0-9]{10}$/.test(mobile))return alert("10 अंकी मोबाइल नंबर भरा.");
+
+ let total=list.reduce((s,x)=>s+x.price*x.qty,0);
+
+ let msg=
+ "नवीन ऑर्डर\n"+
+ "नाव: "+name+"\n"+
+ "टेबल नंबर: "+table+"\n"+
+ "मोबाईल: "+mobile+"\n\n"+
+ list.map(x=>x.name+" × "+x.qty+" = ₹"+x.price*x.qty).join("\n")+
+ "\n\nएकूण बिल: ₹"+total;
+
+ let url="https://wa.me/"+data.whatsapp.replace(/\D/g,"")+"?text="+encodeURIComponent(msg);
+ window.open(url,"_blank");
+}
+
+function adminOpen(){
+ document.getElementById("customer").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+ document.getElementById("admin").classList.add("hidden");
+}
+
+function login(){
+ if(document.getElementById("pin").value===data.pin){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("admin").classList.remove("hidden");
+  document.getElementById("customer").classList.add("hidden");
+  loadSettings();
+ }else alert("Wrong PIN");
+}
+
+function logout(){
+ document.getElementById("admin").classList.add("hidden");
+ customerOpen();
+}
+
+function customerOpen(){
+ document.getElementById("customer").classList.remove("hidden");
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("admin").classList.add("hidden");
+}
+
+function loadSettings(){
+ document.getElementById("restaurantEdit").value=data.restaurant;
+ document.getElementById("whatsappEdit").value=data.whatsapp;
+ document.getElementById("qrText").value=data.qrText;
+ document.getElementById("categoryName").value="";
+ document.getElementById("pinEdit").value="";
+ renderAdmin();
+}
+
+function saveSettings(){
+ data.restaurant=document.getElementById("restaurantEdit").value.trim()||data.restaurant;
+ data.whatsapp=document.getElementById("whatsappEdit").value.trim();
+ let p=document.getElementById("pinEdit").value.trim();
+ if(p)data.pin=p;
+ save();render();
+ alert("Settings Save झाले.");
+}
+
+function renderAdmin(){
+ let cats=document.getElementById("categoryAdmin");
+ let select=document.getElementById("itemCategory");
+ let items=document.getElementById("itemAdmin");
+ if(!cats||!select||!items)return;
+
+ cats.innerHTML="";
+ select.innerHTML="";
+ items.innerHTML="";
+
+ data.menu.forEach((c,i)=>{
+  let opt=document.createElement("option");
+  opt.value=i;opt.textContent=c.category;
+  select.appendChild(opt);
+
+  let row=document.createElement("div");
+  row.className="item";
+  let text=document.createElement("span");
+  text.textContent=c.category;
+  let edit=document.createElement("button");
+  edit.textContent="Edit";
+  edit.onclick=()=>{
+   let n=prompt("Category नाव",c.category);
+   if(n&&n.trim()){c.category=n.trim();save();render();}
+  };
+  let del=document.createElement("button");
+  del.textContent="Delete";
+  del.onclick=()=>{
+   if(confirm("Category आणि त्यातील पदार्थ Delete करायचे?")){
+    data.menu.splice(i,1);save();render();
+   }
+  };
+  row.append(text,edit,del);
+  cats.appendChild(row);
+
+  c.items.forEach((it,j)=>{
+   let r=document.createElement("div");
+   r.className="item";
+   let label=document.createElement("span");
+   label.textContent=c.category+" : "+it[0]+" - ₹"+it[1];
+   let editItem=document.createElement("button");
+   editItem.textContent="Edit";
+   editItem.onclick=()=>{
+    let n=prompt("पदार्थाचे नाव",it[0]);
+    if(n===null)return;
+    let price=prompt("किंमत",it[1]);
+    if(price===null)return;
+    if(!n.trim()||price.trim()===""||!Number.isFinite(Number(price))||Number(price)<0)return alert("योग्य माहिती भरा");
+    it[0]=n.trim();it[1]=Number(price);
+    save();render();
+   };
+   let delItem=document.createElement("button");
+   delItem.textContent="Delete";
+   delItem.onclick=()=>{
+    if(confirm("पदार्थ Delete करायचा?")){
+     c.items.splice(j,1);save();render();
+    }
+   };
+   r.append(label,editItem,delItem);
+   items.appendChild(r);
+  });
+ });
+}
+
+function addCategory(){
+ let n=document.getElementById("categoryName").value.trim();
+ if(!n)return alert("Category नाव भरा.");
+ if(data.menu.some(c=>c.category===n))return alert("Category आधीपासून आहे.");
+ data.menu.push({category:n,items:[]});
+ save();render();
+ document.getElementById("categoryName").value="";
+}
+
+function addItem(){
+ let i=Number(document.getElementById("itemCategory").value);
+ let n=document.getElementById("itemName").value.trim();
+ let p=document.getElementById("itemPrice").value;
+ if(!n||p===""||!Number.isFinite(Number(p))||Number(p)<0)return alert("नाव आणि किंमत भरा.");
+ data.menu[i].items.push([n,Number(p)]);
+ save();render();
+ document.getElementById("itemName").value="";
+ document.getElementById("itemPrice").value="";
+ alert("पदार्थ जोडला.");
+}
+
+function renderQR(){
+ let root=document.getElementById("qrImage");
+ root.innerHTML="";
+ if(data.qr){
+  let img=document.createElement("img");
+  img.src=data.qr;
+  img.alt="Payment QR Code";
+  root.appendChild(img);
+ }else{
+  root.textContent="Admin मधून तुमचा QR Code Upload करा.";
+ }
+ document.getElementById("qrCaption").textContent=data.qrText||"";
+}
+
+function saveQR(){
+ let file=document.getElementById("qrUpload").files[0];
+ let link=document.getElementById("qrLink").value.trim();
+ data.qrText=document.getElementById("qrText").value;
+ if(file){
+  let reader=new FileReader();
+  reader.onload=()=>{
+   data.qr=reader.result;
+   save();renderQR();alert("QR Upload झाला.");
+  };
+  reader.readAsDataURL(file);
+ }else if(link){
+  data.qr=link;
+  save();renderQR();alert("QR Link Save झाली.");
+ }else{
+  save();renderQR();alert("QR मध्ये बदल नाही.");
+ }
+}
+
+function removeQR(){
+ if(confirm("QR काढायचा?")){
+  data.qr="";
+  save();renderQR();
+  document.getElementById("qrLink").value="";
+ }
+}
+
+render();
+
+</script>
+</body>
+</html>
